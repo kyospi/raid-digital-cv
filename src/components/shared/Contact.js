@@ -14,6 +14,12 @@ import { useCopyEmail } from './useCopyEmail';
 
 // Bagian terakhir di kedua mode: daftar kontak dan tombol salin email. Telko: unduh CV.
 // Pindah mode hanya lewat pemilih mode di bar atas.
+// Alamat email yang tidak muat sebaris dipatah tepat sebelum "@", bukan di tengah kata.
+function breakBeforeAt(handle) {
+  const at = handle.indexOf('@');
+  return at > 0 ? <>{handle.slice(0, at)}<wbr />{handle.slice(at)}</> : handle;
+}
+
 export default function Contact() {
   const content = useContent();
   const { lang, t } = useLang();
@@ -47,7 +53,7 @@ export default function Contact() {
                 data-platform={contact.platform}
                 icon={<BrandIcon name={contact.platform} size={18} />}
                 title={t(contact.label)}
-                subtitle={contactHandle(contact.url)}
+                subtitle={breakBeforeAt(contactHandle(contact.url))}
                 trailing={<Icon name="arrow-up-right" size={18} />}
                 after={contact.platform === 'email' && email ? (
                   <button className="glist__action" type="button" data-copy-email onClick={email.copy}>

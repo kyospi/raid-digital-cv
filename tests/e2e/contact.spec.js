@@ -107,3 +107,31 @@ test('kontak Editor: alamat email khusus Editor, di daftar dan di tombol salin',
   await page.locator('#copy-email').click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(editorMail);
 });
+
+// Alamat email yang tidak muat sebaris dipatah tepat sebelum "@", bukan di tengah kata.
+test('kontak Editor di layar sempit: email dipatah sebelum "@", tidak di tengah nama domain', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openPage(page, '/#editor');
+  await scrollToSection(page, 'kontak');
+  const lines = await page.locator('#kontak [data-platform="email"] .glist__subtitle').evaluate((el) => {
+    const tops = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (let i = 0; i < node.length; i += 1) {
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        tops.push([node.data[i], Math.round(range.getBoundingClientRect().top)]);
+      }
+    }
+    const rows = [];
+    for (const [char, top] of tops) {
+      if (!rows.length || rows[rows.length - 1].top !== top) rows.push({ top, text: '' });
+      rows[rows.length - 1].text += char;
+    }
+    return rows.map((row) => row.text);
+  });
+  expect(lines.join('')).toBe(content.contacts.find((c) => c.platform === 'email').editorUrl.replace('mailto:', ''));
+  expect(lines.length).toBeLessThanOrEqual(2);
+  if (lines.length === 2) expect(lines[1].startsWith('@'), JSON.stringify(lines)).toBe(true);
+});

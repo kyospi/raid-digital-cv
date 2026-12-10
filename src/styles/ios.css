@@ -93,14 +93,32 @@
 .seg[data-tone="tint"] .seg__item:is([aria-checked="true"], [aria-selected="true"]) {
   color: var(--on-tint);
 }
+/* Deret yang lebih lebar dari layar (tab Skills di HP): hanya bergeser mendatar.
+   Tanpa luapan tegak (kalau ada, deretnya ikut terdorong naik-turun dan tertinggal
+   miring), tanpa pantulan di ujung, dan selalu berhenti dengan awal sebuah tab di tepi kiri. */
 .seg[data-scrollable] {
   display: flex;
   overflow-x: auto;
-  overscroll-behavior-x: contain;
+  overflow-y: hidden;
+  overscroll-behavior-x: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
   scrollbar-width: none;
 }
 .seg[data-scrollable]::-webkit-scrollbar {
   display: none;
+}
+.seg[data-scrollable] .seg__item {
+  scroll-snap-align: start;
+}
+/* Area sentuhnya setinggi deret, tidak melewati tepinya. */
+.seg[data-scrollable] .seg__item::after {
+  inset-block: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seg[data-scrollable] {
+    scroll-behavior: smooth;
+  }
 }
 
 /* ---------- Bar atas ---------- */
@@ -722,8 +740,9 @@ html[data-sheet] .topbar {
   display: flex;
   gap: 12px;
   overflow-x: auto;
+  overflow-y: hidden; /* hanya bergeser mendatar, seperti deret tab */
   padding: 2px var(--page-pad) 10px;
-  overscroll-behavior-x: contain;
+  overscroll-behavior-x: none;
   scroll-padding-inline: var(--page-pad);
   scroll-snap-type: x mandatory;
   scrollbar-width: none;

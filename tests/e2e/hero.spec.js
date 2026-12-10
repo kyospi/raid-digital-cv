@@ -372,3 +372,10 @@ test('foto hero Editor sedikit diperbesar (profile.photoZoom); foto Telko apa ad
   expect(m.right).toBeLessThanOrEqual(m.view + 1);
   if (isDesktop(info)) expect(m.top).toBeGreaterThanOrEqual(40);
 });
+
+test('keterangan halaman (meta description): menyebut kedua peran dengan ejaan aslinya ("3D", bukan "3d")', async ({ page }) => {
+  await openPage(page);
+  const description = await page.locator('meta[name="description"]').getAttribute('content');
+  expect(description).toContain(content.profile.roles.telko.en);
+  expect(description).toContain('3D animator');
+});

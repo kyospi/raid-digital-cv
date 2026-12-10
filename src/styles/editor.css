@@ -480,12 +480,15 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+/* Ikon dan nama rata atas, supaya di semua ubin (nama satu sampai tiga baris) keduanya
+   mulai di garis yang sama. */
 .game {
+  --game-pad: 8px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   min-width: 0;
-  padding: 8px;
+  padding: var(--game-pad);
   border-radius: var(--r-md);
   background: var(--c-surface-2);
 }
@@ -496,7 +499,8 @@
   overflow: hidden;
   width: 44px;
   height: 44px;
-  border-radius: 11px;
+  /* Sudut bersarang: radius dalam = radius ubin - jarak ke tepinya. */
+  border-radius: calc(var(--r-md) - var(--game-pad));
   background: #3a3a3c;
   color: var(--c-ink);
   font: 700 1.0625rem/1 var(--f-display);
@@ -514,9 +518,11 @@
     rotate: -4deg;
   }
 }
+/* Jarak atas-bawahnya membuat nama satu baris + status tepat setinggi ikon (44 px). */
 .game__text {
   display: grid;
   gap: 3px;
+  padding-block: max(0px, calc((44px - (0.9375rem * 1.2 + 3px + 0.8125rem * 1.2)) / 2));
   min-width: 0;
 }
 .game__name {
@@ -598,14 +604,17 @@
 
 /* ---------- Tools I built: daftar alat (tab) + satu panel berisi keterangan dan layar demo ----------
    Tata letaknya memakai pola .tabs-col yang sama dengan Skills (telko.css). */
+/* HP dan tablet: tab tersusun dalam kolom sama lebar, isinya rata kiri, jadi ikon dan
+   nama tiap kolom mulai di garis yang sama. */
 .tools__tabs.seg {
-  display: flex;
-  flex-wrap: wrap;
-  width: fit-content;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
   border-radius: 20px;
 }
 .tools__tabs .seg__item {
+  justify-items: start;
   min-height: 36px;
+  padding-inline: 14px;
   border-radius: 18px;
 }
 /* Satu alat saja: tanpa daftar, panel selebar isi. */
@@ -753,9 +762,15 @@
   }
 }
 @media (min-width: 1024px) {
+  /* Daftar tegak seperti Skills; radius tab = radius daftar - jarak tepinya (22 - 6). */
   .tools__tabs.seg {
+    display: flex;
     flex-wrap: nowrap;
     width: auto;
+    border-radius: var(--r-lg);
+  }
+  .tools__tabs .seg__item {
+    border-radius: 16px;
   }
   .tool {
     padding: 24px 26px;

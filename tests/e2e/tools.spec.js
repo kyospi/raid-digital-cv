@@ -261,6 +261,33 @@ test('alat dengan demo berupa gambar: tangkapan layar tampil tanpa tombol putar'
   await expect(page.locator('#alat .tool-demo__kind')).toHaveText(content.ui.toolDemoShot.en);
 });
 
+test('tab alat di HP: kolom sama lebar; ikon dan nama tiap tab mulai di jarak yang sama dari tepi kirinya', async ({ page }, info) => {
+  test.skip(isDesktop(info), 'di desktop tab tersusun tegak');
+  await open(page);
+  await page.waitForTimeout(700);
+  const cells = await page.locator('#alat [role="tab"]').evaluateAll((tabs) => tabs.map((tab) => {
+    const box = tab.getBoundingClientRect();
+    const icon = tab.querySelector('.seg__icon').getBoundingClientRect();
+    return { left: Math.round(box.left), width: Math.round(box.width), icon: Math.round(icon.left - box.left) };
+  }));
+  expect([...new Set(cells.map((cell) => cell.width))], JSON.stringify(cells)).toHaveLength(1);
+  expect(new Set(cells.map((cell) => cell.left)).size).toBe(2); // dua kolom di HP
+  expect([...new Set(cells.map((cell) => cell.icon))], JSON.stringify(cells)).toHaveLength(1);
+});
+
+test('tab alat: sudut penanda pilihan sepusat dengan sudut daftarnya (radius dalam = radius luar - jarak tepi)', async ({ page }) => {
+  await open(page);
+  await page.waitForTimeout(700);
+  const nest = await page.locator('#alat [role="tablist"]').evaluate((list) => {
+    const thumb = list.querySelector('.seg__thumb');
+    const outer = list.getBoundingClientRect();
+    const inner = thumb.getBoundingClientRect();
+    const radius = (el, box) => Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius), box.height / 2));
+    return { outer: radius(list, outer), inner: radius(thumb, inner), gap: Math.round(inner.top - outer.top) };
+  });
+  expect(nest.inner, JSON.stringify(nest)).toBe(nest.outer - nest.gap);
+});
+
 // Regresi: saat alat diganti teksnya naik-turun, pergantiannya kasar, dan ada tab yang terpotong.
 test('ganti alat: semua tab utuh, dan letak judul, tab, kartu, tombol, serta keterangan demo tidak berubah', async ({ page }, info) => {
   await open(page);

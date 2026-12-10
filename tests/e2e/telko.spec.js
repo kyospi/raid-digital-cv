@@ -26,18 +26,14 @@ const holes = (page) => page.locator('#tentang .bento-grid').evaluate((grid) => 
 
 // ---------- Tentang (bento) ----------
 
-test('tentang: bento tiga kartu berjudul (profil, pendidikan, sertifikat); tanpa minat dan tujuan karier', async ({ page }) => {
+test('tentang: bento empat kartu berjudul (profil, pendidikan, minat, sertifikat)', async ({ page }) => {
   await openPage(page);
   await expect(page.locator('#tentang h2 .sr-only')).toHaveText(content.ui.aboutTitle.en);
-  await expect(cards(page)).toHaveCount(3);
-  expect(await cards(page).evaluateAll((els) => els.map((el) => el.dataset.card))).toEqual(['profile', 'education', 'certificates']);
+  await expect(cards(page)).toHaveCount(4);
+  expect(await cards(page).evaluateAll((els) => els.map((el) => el.dataset.card))).toEqual(['profile', 'education', 'interests', 'certificates']);
   await scrollToSection(page, 'tentang');
   const titles = cards(page).locator('h3');
-  await expect(titles).toHaveText(['Profile', 'Education', 'Certificates']);
-  const about = await page.locator('#tentang').innerText();
-  expect(about).not.toContain(content.ui.interestsTitle.en);
-  expect(about).not.toContain(content.ui.careerGoalTitle.en);
-  expect(about).not.toContain(content.about.careerGoal.en);
+  await expect(titles).toHaveText(['Profile', 'Education', 'Interests', 'Certificates']);
   for (const title of await titles.all()) await expect(title).toBeVisible();
   await expect(page.locator('#pendidikan')).toHaveAttribute('data-card', 'education');
   await expect(page.locator('#sertifikat')).toHaveAttribute('data-card', 'certificates');
@@ -45,10 +41,12 @@ test('tentang: bento tiga kartu berjudul (profil, pendidikan, sertifikat); tanpa
   await expect.poll(() => holes(page), { timeout: 5000 }).toBe(0); // menunggu kartu selesai masuk (naik + membesar)
 });
 
-test('tentang: profil = ringkasan; tanpa cerita magang, karakter, atau avatar kedua', async ({ page }) => {
+test('tentang: profil = ringkasan + tujuan karier; tanpa cerita magang, karakter, atau avatar kedua', async ({ page }) => {
   await openPage(page);
   const profile = page.locator('#tentang [data-card="profile"]');
   await expect(profile).toContainText(content.about.summary.en);
+  await expect(profile.locator('.profile__goal')).toContainText(content.ui.careerGoalTitle.en);
+  await expect(profile.locator('.profile__goal')).toContainText(content.about.careerGoal.en);
   const text = await page.locator('#tentang').innerText();
   expect(text).not.toMatch(/internship|Technofood|freelance/i);
   for (const trait of content.about.character) expect(text).not.toContain(trait.en);
@@ -73,7 +71,7 @@ test('tentang: pendidikan memuat sekolah, jurusan, gelar, masa, dan IPK dengan a
 test('tentang, bahasa Indonesia: judul kartu dan IPK memakai kebiasaan Indonesia', async ({ page }) => {
   await useIndonesian(page);
   await openPage(page);
-  await expect(cards(page).locator('h3')).toHaveText(['Profil', 'Pendidikan', 'Sertifikat']);
+  await expect(cards(page).locator('h3')).toHaveText(['Profil', 'Pendidikan', 'Minat', 'Sertifikat']);
   const card = page.locator('#pendidikan');
   await expect(card).toContainText('Politeknik Negeri Semarang');
   await expect(card).toContainText('2023 – sekarang');
@@ -81,8 +79,9 @@ test('tentang, bahasa Indonesia: judul kartu dan IPK memakai kebiasaan Indonesia
   await expect(card).toContainText('IPK');
 });
 
-test('tentang: sertifikat sebagai baris nama + penerbit', async ({ page }) => {
+test('tentang: minat sebagai chip; sertifikat sebagai baris nama + penerbit', async ({ page }) => {
   await openPage(page);
+  await expect(page.locator('#tentang [data-card="interests"] li.chip')).toHaveText(content.about.interests.map((item) => item.en));
   const rows = page.locator('#sertifikat li.cert');
   await expect(rows).toHaveCount(content.telko.certificates.length);
   for (const [i, item] of content.telko.certificates.entries()) {
@@ -98,20 +97,20 @@ test('sertifikat dengan tahun: tahunnya tampil di samping penerbit', async ({ pa
 });
 
 // Daftar kosong.
-test('tanpa sertifikat: bento dua kartu tanpa celah kosong, tanpa error', async ({ page, consoleErrors }) => {
+test('tanpa sertifikat: bento tiga kartu tanpa celah kosong, tanpa error', async ({ page, consoleErrors }) => {
   await patchContent(page, (c) => { c.telko.certificates = []; });
   await openPage(page);
-  await expect(cards(page)).toHaveCount(2);
+  await expect(cards(page)).toHaveCount(3);
   await expect(page.locator('#sertifikat')).toHaveCount(0);
   await scrollToSection(page, 'tentang');
   await expect.poll(() => holes(page), { timeout: 5000 }).toBe(0); // menunggu kartu selesai masuk (naik + membesar)
   expect(consoleErrors).toEqual([]);
 });
 
-test('tanpa pendidikan dan tanpa sertifikat: kartu profil saja, tetap rapat', async ({ page, consoleErrors }) => {
+test('tanpa pendidikan dan tanpa sertifikat: dua kartu tetap rapat', async ({ page, consoleErrors }) => {
   await patchContent(page, (c) => { c.telko.certificates = []; c.telko.education = []; });
   await openPage(page);
-  await expect(cards(page)).toHaveCount(1);
+  await expect(cards(page)).toHaveCount(2);
   await scrollToSection(page, 'tentang');
   await expect.poll(() => holes(page), { timeout: 5000 }).toBe(0); // menunggu kartu selesai masuk (naik + membesar)
   expect(consoleErrors).toEqual([]);
@@ -122,7 +121,7 @@ test('tentang: paling banyak tiga ukuran huruf per kartu, dan semua teksnya kont
     await openPage(page, path);
     await scrollToSection(page, 'tentang');
     await page.waitForTimeout(500);
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(4);
     for (const card of await cards(page).all()) {
       const sizes = await card.evaluate((el) => {
         const found = new Set();
@@ -134,7 +133,7 @@ test('tentang: paling banyak tiga ukuran huruf per kartu, dan semua teksnya kont
       });
       expect(sizes.length, `${await card.getAttribute('data-card')}: ${sizes}`).toBeLessThanOrEqual(3);
     }
-    for (const selector of ['.card__label', '.profile__summary', '.edu__school', '.edu__meta', '.gpa', '.edu__scale', '.cert__name', '.cert__issuer']) {
+    for (const selector of ['.card__label', '.profile__summary', '.profile__goal', '.edu__school', '.edu__meta', '.gpa', '.edu__scale', '.chip', '.cert__name', '.cert__issuer']) {
       expect(await page.locator(`#tentang ${selector}`).count(), selector).toBeGreaterThan(0);
       for (const node of await page.locator(`#tentang ${selector}`).all()) {
         expect(await contrastOf(node), selector).toBeGreaterThanOrEqual(4.5);
@@ -212,6 +211,80 @@ test('skill, layar 320 px bahasa Indonesia: segmen bisa digeser tanpa melebarkan
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
+test('skill di HP: deret tab hanya bergeser mendatar (tidak bisa naik-turun), tidak memantul, dan berhenti rapi di awal sebuah tab', async ({ page }, info) => {
+  test.skip(isDesktop(info), 'deret tab mendatar hanya di HP');
+  await openPage(page);
+  await scrollToSection(page, 'skill');
+  const list = page.locator('#skill [role="tablist"]');
+  const shape = await list.evaluate((el) => {
+    const style = getComputedStyle(el);
+    el.scrollTop = 40; // dorong tegak sejauh mungkin
+    return {
+      wide: el.scrollWidth > el.clientWidth,
+      extra: el.scrollHeight - el.clientHeight,
+      top: el.scrollTop,
+      overflowY: style.overflowY,
+      snap: style.scrollSnapType,
+      bounce: style.overscrollBehaviorX,
+    };
+  });
+  expect(shape.wide).toBe(true); // tab masih lebih lebar dari layar, jadi perlu digeser mendatar
+  expect(shape.extra).toBe(0); // tidak ada isi yang meluap tegak ...
+  expect(shape.top).toBe(0); // ... sehingga deretnya tidak bisa terdorong naik-turun
+  expect(shape.overflowY).toBe('hidden');
+  expect(shape.snap).toBe('x mandatory');
+  expect(shape.bounce).toBe('none');
+
+  // Geser miring dengan jari: deret hanya bergerak mendatar.
+  await page.waitForTimeout(900); // halaman dan kartu selesai bergerak, supaya jarinya tepat di deret
+  const box = await list.boundingBox();
+  const session = await page.context().newCDPSession(page);
+  let x = Math.round(box.x + box.width * 0.8);
+  let y = Math.round(box.y + box.height / 2);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let step = 0; step < 12; step += 1) {
+    x -= 10;
+    y -= 1;
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+    await page.waitForTimeout(16);
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(900);
+  const after = await list.evaluate((el) => {
+    const pad = parseFloat(getComputedStyle(el).paddingLeft);
+    const frame = el.getBoundingClientRect();
+    const starts = [...el.querySelectorAll('[role="tab"]')].map((tab) => Math.round(tab.getBoundingClientRect().left - frame.left - pad));
+    return { left: el.scrollLeft, top: el.scrollTop, max: el.scrollWidth - el.clientWidth, starts };
+  });
+  expect(after.top).toBe(0);
+  expect(after.left).toBeGreaterThan(0);
+  // Berhenti dengan awal sebuah tab tepat di tepi kiri, atau di ujung kanan deret.
+  const rests = after.starts.some((start) => Math.abs(start) <= 1) || Math.abs(after.left - after.max) <= 1;
+  expect(rests, JSON.stringify(after)).toBe(true);
+});
+
+test('skill di HP: memilih tab yang terpotong membawanya utuh ke dalam deret tanpa menggeser halaman', async ({ page }, info) => {
+  test.skip(isDesktop(info), 'deret tab mendatar hanya di HP');
+  await openPage(page);
+  await scrollToSection(page, 'skill');
+  await page.waitForTimeout(400);
+  const list = page.locator('#skill [role="tablist"]');
+  const tabs = list.locator('[role="tab"]');
+  const fits = (tab) => tab.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const frame = el.closest('[role="tablist"]').getBoundingClientRect();
+    return box.left >= frame.left - 1 && box.right <= frame.right + 1;
+  });
+  for (const index of [groups.length - 1, 0, groups.length - 2]) {
+    const before = await page.evaluate(() => window.scrollY);
+    await tabs.nth(index).click({ force: true });
+    await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => fits(tabs.nth(index)), { timeout: 3000 }).toBe(true);
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(0);
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThanOrEqual(1);
+  }
+});
+
 test('skill: grup dengan banyak isi dan nama panjang tetap muat di dalam kartunya', async ({ page }) => {
   await patchContent(page, (c) => {
     c.telko.skillGroups[0].items = Array.from({ length: 14 }, (_, i) => ({
@@ -257,7 +330,7 @@ test('animasi dikurangi: kartu langsung di tempatnya, tanpa geser', async ({ pag
   await openPage(page);
   await scrollToSection(page, 'tentang');
   await page.waitForTimeout(150);
-  await expect(cards(page)).toHaveCount(3);
+  await expect(cards(page)).toHaveCount(4);
   const moved = await cards(page).evaluateAll((els) => els.map((el) => getComputedStyle(el).transform).filter((value) => value !== 'none' && value !== 'matrix(1, 0, 0, 1, 0, 0)'));
   expect(moved).toEqual([]);
 });
@@ -314,6 +387,27 @@ test('proyek: dua segmen; yang tampil lebih dulu tiga proyek R&D, tiap kartu rin
   for (const project of labs) expect(text).not.toContain(project.title.en);
 });
 
+test('proyek: di semua kartu, ikon, judul, dan ringkasan mulai di garis yang sama, dan deret tag rata di dasar kartu', async ({ page }) => {
+  await openPage(page);
+  await scrollToSection(page, 'proyek');
+  await page.waitForTimeout(900); // kartu selesai masuk
+  const rows = await projectCards(page).evaluateAll((els) => els.map((el) => {
+    const box = el.getBoundingClientRect();
+    const top = (selector) => Math.round(el.querySelector(selector).getBoundingClientRect().top - box.top);
+    return {
+      height: Math.round(box.height),
+      icon: top('.project__icon'),
+      title: top('.project__title'),
+      summary: top('.project__summary'),
+      tagsEnd: Math.round(box.bottom - el.querySelector('.tag-list').getBoundingClientRect().bottom),
+    };
+  }));
+  expect(rows.length).toBeGreaterThan(2);
+  for (const key of ['height', 'icon', 'title', 'summary', 'tagsEnd']) {
+    expect([...new Set(rows.map((row) => row[key]))], `${key}: ${JSON.stringify(rows)}`).toHaveLength(1);
+  }
+});
+
 test('proyek: segmen Telecom labs menampilkan empat praktikum; panah keyboard berpindah segmen', async ({ page }) => {
   await openPage(page);
   await scrollToSection(page, 'proyek');
@@ -335,6 +429,8 @@ test('proyek di HP: carousel geser dengan snap; kartu berikutnya mengintip; hala
   await scrollToSection(page, 'proyek');
   const track = page.locator('#proyek .carousel__track:visible');
   expect(await track.evaluate((el) => getComputedStyle(el).scrollSnapType)).toBe('x mandatory');
+  // Sama seperti deret tab: hanya bergeser mendatar, tidak bisa terdorong naik-turun, tidak memantul.
+  expect(await track.evaluate((el) => { el.scrollTop = 40; const style = getComputedStyle(el); return [style.overflowY, style.overscrollBehaviorX, el.scrollTop]; })).toEqual(['hidden', 'none', 0]);
   const view = page.viewportSize();
   const first = await projectCards(page).nth(0).boundingBox();
   const second = await projectCards(page).nth(1).boundingBox();

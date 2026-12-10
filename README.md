@@ -27,8 +27,9 @@ Telecommunication Network Management course using the Vibe Coding method.
 
 ## Tech Stack
 
-Next.js 16 (App Router), React 19, CSS (custom properties) with Tailwind CSS 4, Motion, Lenis,
-and Playwright (tests and CV PDF generation).
+HTML5, CSS3, and JavaScript, built with Next.js 16 (App Router) and React 19. Styling uses CSS
+custom properties with Tailwind CSS 4, animation uses Motion and Lenis, and Playwright runs the
+tests and generates the CV PDF.
 
 ## AI Coding Tool
 

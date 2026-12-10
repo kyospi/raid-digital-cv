@@ -32,6 +32,30 @@ test('game: tujuh ubin ringkas berisi nama dan status Released / Upcoming', asyn
   expect((await page.locator('#studio').innerText()).match(/Content creator/g) ?? []).toHaveLength(0);
 });
 
+test('game: ikon dan nama tiap ubin mulai di garis atas yang sama, dan sudut ikon sepusat dengan sudut ubinnya', async ({ page }) => {
+  await open(page);
+  await scrollToSection(page, 'studio');
+  await page.waitForTimeout(700);
+  const rows = await tiles(page).evaluateAll((els) => els.map((el) => {
+    const box = el.getBoundingClientRect();
+    const art = el.querySelector('.game__art');
+    const artBox = art.getBoundingClientRect();
+    const nameBox = el.querySelector('.game__name').getBoundingClientRect();
+    return {
+      art: Math.round((artBox.top - box.top) * 2) / 2,
+      name: Math.round((nameBox.top - box.top) * 2) / 2,
+      radius: parseFloat(getComputedStyle(el).borderTopLeftRadius),
+      artRadius: parseFloat(getComputedStyle(art).borderTopLeftRadius),
+      inset: Math.round(artBox.left - box.left),
+    };
+  }));
+  // Perataan: di semua ubin (nama satu, dua, atau tiga baris) ikon dan baris pertama nama mulai di tempat yang sama.
+  expect([...new Set(rows.map((row) => row.art))]).toHaveLength(1);
+  expect([...new Set(rows.map((row) => row.name))]).toHaveLength(1);
+  // Sudut bersarang: radius dalam = radius luar - jarak ke tepi.
+  for (const row of rows) expect(row.artRadius, JSON.stringify(row)).toBe(row.radius - row.inset);
+});
+
 test('game: art tiap game termuat malas dengan ukuran tertulis; game tanpa art memakai huruf awal', async ({ page, request }) => {
   await open(page);
   await scrollToSection(page, 'studio');

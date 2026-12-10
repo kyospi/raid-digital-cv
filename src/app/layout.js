@@ -12,9 +12,12 @@ import '@/styles/editor.css';
 import Providers from '@/components/providers/Providers';
 import { content } from '@/content/content';
 
+// Peran kedua disambung di tengah kalimat: hanya huruf pertamanya yang dikecilkan ("3D" tetap).
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
+
 export const metadata = {
   title: content.profile.name,
-  description: `${content.profile.roles.telko.en} and ${content.profile.roles.editor.en.toLowerCase()}. ${content.profile.tagline.telko.en}`,
+  description: `${content.profile.roles.telko.en} and ${lowerFirst(content.profile.roles.editor.en)}. ${content.profile.tagline.telko.en}`,
 };
 
 // Dijalankan sebelum halaman digambar, supaya /#editor tidak sempat tampil sebagai Telko.

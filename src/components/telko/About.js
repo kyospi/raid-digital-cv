@@ -20,7 +20,7 @@ export default function About() {
   const { about, telko, ui } = content;
   const hasEducation = telko.education.length > 0;
   const hasCertificates = telko.certificates.length > 0;
-  const count = 1 + Number(hasEducation) + Number(hasCertificates);
+  const count = 2 + Number(hasEducation) + Number(hasCertificates);
   // Sertifikat yang punya tautan bisa diketuk; yang lain sudah lengkap di barisnya.
   const { detail, open, close } = useDetail();
   const picked = detail?.kind === 'certificate' ? telko.certificates.find((item) => item.id === detail.id) ?? null : null;
@@ -33,6 +33,10 @@ export default function About() {
         <Reveal as="article" className="card" data-card="profile">
           <h3 className="card__label">{t(ui.profileTitle)}</h3>
           <p className="profile__summary">{t(about.summary)}</p>
+          <p className="profile__goal">
+            <span className="card__label">{t(ui.careerGoalTitle)}</span>
+            {t(about.careerGoal)}
+          </p>
         </Reveal>
 
         {hasEducation ? (
@@ -57,8 +61,15 @@ export default function About() {
           </Reveal>
         ) : null}
 
+        <Reveal as="article" className="card" data-card="interests" delay={0.08}>
+          <h3 className="card__label">{t(ui.interestsTitle)}</h3>
+          <ul className="chip-list">
+            {about.interests.map((item) => <li className="chip" key={item.id}>{t(item)}</li>)}
+          </ul>
+        </Reveal>
+
         {hasCertificates ? (
-          <Reveal as="article" id="sertifikat" className="card" data-card="certificates" delay={0.08}>
+          <Reveal as="article" id="sertifikat" className="card" data-card="certificates" delay={0.12}>
             <h3 className="card__label">{t(ui.certificatesTitle)}</h3>
             <ul className="cert-list">
               {telko.certificates.map((item) => {
