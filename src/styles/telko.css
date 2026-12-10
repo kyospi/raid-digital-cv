@@ -1,0 +1,446 @@
+/* =====================================================================
+   Bagian-bagian mode Telko (rombakan iOS).
+   Tentang = bento empat kartu; Skill = segmen + chip.
+   ===================================================================== */
+
+/* ---------- Tentang: bento ---------- */
+.bento-grid {
+  display: grid;
+  gap: 12px;
+}
+.bento-grid > .card {
+  min-width: 0;
+  padding: 20px;
+}
+/* Judul kecil di dalam kartu (Profile, Education, …). */
+.card__label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--c-muted);
+  font: 600 0.8125rem/1.2 var(--f-body);
+}
+.profile__summary {
+  font: 500 1.25rem/1.4 var(--f-display);
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+/* Tujuan karier menempel di dasar kartu saat kartunya lebih tinggi dari isinya. */
+.bento-grid > [data-card="profile"] {
+  display: flex;
+  flex-direction: column;
+}
+.profile__summary {
+  margin-bottom: 16px;
+}
+.profile__goal {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--c-line);
+  font: 400 1.0625rem/1.45 var(--f-body);
+}
+.edu {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.edu + .edu {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line);
+}
+.edu__text {
+  min-width: 0;
+}
+.edu__school {
+  font: 600 1.0625rem/1.3 var(--f-body);
+  letter-spacing: -0.01em;
+}
+.edu__meta {
+  color: var(--c-muted);
+  font: 400 1.0625rem/1.4 var(--f-body);
+}
+.edu__gpa {
+  flex: none;
+  display: grid;
+  justify-items: end;
+}
+.edu__gpa .card__label {
+  margin-bottom: 2px;
+}
+.gpa {
+  font: 700 2.125rem/1 var(--f-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.edu__scale {
+  margin-top: 2px;
+  color: var(--c-muted);
+  font: 600 0.8125rem/1.2 var(--f-body);
+  font-variant-numeric: tabular-nums;
+}
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 17px;
+  background: var(--c-surface-2);
+  color: var(--c-ink);
+  font: 500 0.9375rem/1.25 var(--f-body);
+  overflow-wrap: anywhere;
+}
+.cert-list {
+  display: grid;
+  gap: 12px;
+}
+.cert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+/* Sertifikat bertautan: seluruh barisnya tombol. */
+.cert--open {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cert--open .cert__text {
+  flex: 1;
+}
+.cert__chevron {
+  flex: none;
+  color: var(--c-muted);
+}
+.cert__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--c-surface-2);
+  color: var(--c-accent-text);
+}
+.cert__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cert__name {
+  font: 600 1.0625rem/1.3 var(--f-body);
+  letter-spacing: -0.01em;
+}
+.cert__issuer {
+  color: var(--c-muted);
+  font: 400 0.9375rem/1.3 var(--f-body);
+}
+@media (min-width: 720px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bento-grid > [data-card="profile"],
+  .bento-grid[data-count="4"] > .card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .bento-grid > .card {
+    padding: 24px;
+  }
+  .bento-grid > [data-card="profile"] {
+    grid-column: auto;
+    grid-row: span 2;
+  }
+  .bento-grid[data-count="4"] > .card:nth-child(2) {
+    grid-column: span 2;
+  }
+  .bento-grid[data-count="4"] > .card:last-child {
+    grid-column: auto;
+  }
+  .bento-grid:is([data-count="3"], [data-count="2"]) {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .bento-grid[data-count="2"] > [data-card="profile"] {
+    grid-row: auto;
+  }
+  .bento-grid[data-count="1"] > [data-card="profile"] {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .profile__summary {
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------- Skill: tab (ikon, nama, jumlah) + panel yang berubah bentuk ----------
+   Pola .tabs-col (daftar tab di kiri, panel di kanan; di HP tab di atas panel) dipakai
+   juga oleh bagian Tools mode Editor, supaya keduanya seragam. */
+.tabs-col {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.tabs-col__tabs .seg__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.tabs-col__tabs .seg__icon {
+  width: 16px;
+  height: 16px;
+}
+.skills__panels {
+  position: relative;
+  min-width: 0;
+}
+.skills__panel {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 20px 24px;
+  border-radius: var(--r-lg);
+}
+.skills__panel[data-off] {
+  display: none;
+}
+.skills__panel:not([data-off]) .skills__head {
+  animation: morph-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.skills__panel:focus-visible {
+  outline-offset: -3px;
+}
+.skills__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.skills__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  color: var(--c-accent-text);
+}
+.skills__title {
+  font: 700 1.25rem/1.25 var(--f-display);
+  letter-spacing: -0.02em;
+}
+/* Ikon besar samar di sudut panel: hiasan. */
+.skills__ghost {
+  position: absolute;
+  right: -12px;
+  bottom: -44px;
+  color: var(--c-ink);
+  opacity: 0.045;
+  stroke-width: 1.1;
+  pointer-events: none;
+}
+.skills__panel:not([data-off]) .skills__ghost {
+  animation: ghost-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+    transform: translate(30px, 30px) rotate(12deg) scale(0.8);
+  }
+}
+.skills__panel .chip {
+  position: relative;
+  min-height: 38px;
+  padding: 8px 16px 8px 30px;
+  font-size: 1rem;
+}
+.skills__panel .chip::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+@media (min-width: 1024px) {
+  .tabs-col {
+    grid-template-columns: 18.75rem minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  /* Tab menjadi daftar tegak: baris berikon dengan jumlah skill di kanan. */
+  .tabs-col__tabs.seg {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border-radius: var(--r-lg);
+    overflow: visible;
+  }
+  .tabs-col__tabs .seg__item {
+    justify-content: flex-start;
+    justify-items: start;
+    min-height: 3.375rem;
+    padding: 0 16px;
+    border-radius: 16px;
+    font-size: 1rem;
+  }
+  .tabs-col__tabs .seg__label {
+    gap: 12px;
+    width: 100%;
+  }
+  .tabs-col__tabs .seg__icon {
+    width: 20px;
+    height: 20px;
+  }
+  .tabs-col__tabs .seg__item[data-meta] .seg__label::after {
+    content: attr(data-meta);
+    margin-left: auto;
+    color: var(--c-muted);
+    font: 600 0.8125rem/1 var(--f-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .tabs-col__tabs .seg__item[aria-selected="true"] .seg__icon {
+    color: var(--c-accent-text);
+  }
+  .skills__panel {
+    min-height: 18.875rem;
+    padding: 30px 32px 34px;
+  }
+  .skills__ghost {
+    right: -28px;
+  }
+  .skills__title {
+    font-size: 1.625rem;
+  }
+  .skills__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skills__panel:not([data-off]) :is(.skills__head, .skills__ghost) {
+    animation: none;
+  }
+}
+
+/* ---------- Proyek: segmen + kartu ringkas ---------- */
+.projects__filter {
+  margin-bottom: 14px;
+}
+.projects__panel[data-off] {
+  display: none;
+}
+.project {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-ios);
+  -webkit-tap-highlight-color: transparent;
+}
+.project:active {
+  transform: scale(0.97);
+}
+/* Ikon di kiri, status (bila masih berjalan) di kanan. */
+.project__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.project__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  /* 8%: teks oranye tua di atasnya tetap 4,7:1 (dengan 14% hanya 4,4:1). */
+  background: color-mix(in srgb, var(--tint) 8%, transparent);
+  color: var(--c-accent-text);
+  font: 600 0.8125rem/1 var(--f-body);
+  white-space: nowrap;
+}
+.project__status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tint);
+  animation: status-pulse 1.8s ease-in-out infinite;
+}
+@keyframes status-pulse {
+  50% {
+    opacity: 0.35;
+    scale: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project__status::before {
+    animation: none;
+  }
+}
+.project__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--c-surface-2);
+  color: var(--c-accent-text);
+}
+.project__title {
+  font: 600 1.0625rem/1.25 var(--f-body);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.project__summary {
+  color: var(--c-muted);
+  font: 400 0.9375rem/1.4 var(--f-body);
+}
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--c-surface-2);
+  font: 600 0.8125rem/1.2 var(--f-body);
+}
+
+/* Kartu proyek masuk berurutan saat segmennya dipilih. */
+.projects__panel:not([data-off]) .project {
+  animation: morph-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.projects__panel:not([data-off]) li:nth-child(2) .project { animation-delay: 60ms; }
+.projects__panel:not([data-off]) li:nth-child(3) .project { animation-delay: 120ms; }
+.projects__panel:not([data-off]) li:nth-child(4) .project { animation-delay: 180ms; }
+.projects__panel:not([data-off]) li:nth-child(n + 5) .project { animation-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) {
+  .projects__panel:not([data-off]) .project { animation: none; }
+}

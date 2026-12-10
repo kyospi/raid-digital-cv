@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   Token. Nilai per mode ada di [data-mode] (html, dan salinan halaman lama
+   saat transisi); komponen memakai nama.
+   ===================================================================== */
+:root {
+  --tint: #ff5a26;
+  --accent: var(--tint);
+  --on-tint: #1d1d1f;
+  --r-xl: 28px;
+  --r-lg: 22px;
+  --r-md: 14px;
+  --bar-h: 3.25rem;
+  --tab-h: 64px;
+  --nav-h: 5rem;
+  --content-max: 70rem;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --page-pad: clamp(16px, 4vw, 40px);
+  /* Huruf: Inter untuk semua browser, kecuali WebKit (Safari dan semua browser di
+     iPhone/iPad), yang memakai font sistem Apple (SF Pro). Nama font sistem tidak
+     ditaruh di depan Inter untuk browser lain, karena sebagian sistem mencocokkannya
+     ke font lain yang tidak diinginkan. */
+  --f-system: 'Inter Variable', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --f-display: var(--f-system);
+  --f-body: var(--f-system);
+}
+@supports (font: -apple-system-body) {
+  :root {
+    --f-system: -apple-system, 'SF Pro Display', 'SF Pro Text', 'Inter Variable', system-ui, sans-serif;
+  }
+}
+
+/* Telko: iOS terang. Semua pasangan warna teks lolos kontras WCAG AA. */
+[data-mode="telko"] {
+  --c-bg: #f5f5f7;
+  --c-bg-alt: #f5f5f7;
+  --c-surface: #ffffff;
+  --c-surface-2: #f5f5f7;
+  --c-ink: #1d1d1f;
+  --c-muted: #6e6e73;
+  --c-line: rgba(0, 0, 0, 0.08);
+  --c-glass: rgba(255, 255, 255, 0.72);
+  --c-glass-line: rgba(0, 0, 0, 0.06);
+  --c-band: #1d1d1f;
+  --c-band-ink: #f5f5f7;
+  /* #ff5a26 sebagai teks di latar terang hanya 2,9:1; teks oranye memakai ini (4,76:1). */
+  --c-accent-text: #c2410c;
+  --c-on-accent: var(--on-tint);
+  /* Siluet pengganti foto dan nada foto asli */
+  --p-skin: #c7c7cc;
+  --p-hair: #1d1d1f;
+  --p-cloth: #3a3a3c;
+  --p-cloth-2: #1d1d1f;
+  --p-card: #ffffff;
+  --portrait-filter: none;
+  color-scheme: light;
+}
+
+/* Editor: gelap OLED. */
+[data-mode="editor"] {
+  --c-bg: #000000;
+  --c-bg-alt: #0a0a0c;
+  --c-surface: #1c1c1e;
+  --c-surface-2: #2c2c2e;
+  --c-ink: #f5f5f7;
+  --c-muted: #98989d;
+  --c-line: rgba(255, 255, 255, 0.1);
+  --c-glass: rgba(28, 28, 30, 0.72);
+  --c-glass-line: rgba(255, 255, 255, 0.1);
+  --c-band: #1c1c1e;
+  --c-band-ink: #f5f5f7;
+  --c-accent-text: #ff5a26;
+  --c-on-accent: var(--on-tint);
+  --p-skin: #8e8e93;
+  --p-hair: #2c2c2e;
+  --p-cloth: #2c2c2e;
+  --p-cloth-2: #3a3a3c;
+  --p-card: #f5f5f7;
+  --portrait-filter: none;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-band: var(--c-band);
+  --color-band-ink: var(--c-band-ink);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--c-accent-text);
+  --color-on-accent: var(--c-on-accent);
+  --font-display: var(--f-display);
+  --font-body: var(--f-body);
+  --font-poster: 'Anton', 'Arial Narrow', sans-serif;
+}
+
+html {
+  background: var(--c-bg);
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--c-ink) 35%, transparent) transparent;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-tint);
+}
+
+/* Layar besar: rancangannya dibuat untuk 1920×1080. Di atas itu seluruh tampilan membesar
+   sebanding (ukuran dasar huruf naik, dan semua ukuran yang ditulis dalam rem ikut), jadi
+   layar 2K atau 4K tidak menampilkan halaman yang "mengecil" di tengah. Faktornya diambil
+   dari sisi yang lebih sempit (lebar atau tinggi), supaya layar ultrawide tidak kebesaran.
+   Sampai 1920×1080 ukurannya tetap. */
+html {
+  font-size: clamp(100%, min(0.8333vw, 1.4815vh), 200%);
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--f-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* /#editor: jangan tampilkan apa pun sebelum mode sinkron (hindari kilatan Telko). */
+html[data-mode="editor"]:not([data-ready]) body {
+  visibility: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 60;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--c-on-accent);
+  border-radius: 999px;
+  font: 700 0.875rem var(--f-display);
+  pointer-events: auto;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Tinggi yang disisakan bagian lama (menumpuk) untuk bar atas. */
+@media (max-width: 1023px) {
+  :root {
+    --nav-h: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

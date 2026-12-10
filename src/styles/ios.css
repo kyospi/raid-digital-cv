@@ -1,0 +1,845 @@
+/* =====================================================================
+   Kit iOS (kedua mode): segmented control, bar atas, tab bar.
+   Aturan performa: animasi hanya transform dan opacity; kaca
+   (backdrop-filter) hanya di permukaan kecil yang menetap.
+   ===================================================================== */
+:root {
+  --seg-track: rgba(118, 118, 128, 0.12);
+  --seg-thumb: #ffffff;
+  --seg-ink: var(--c-ink);
+  --glass: blur(20px) saturate(180%);
+}
+[data-mode="editor"] {
+  --seg-track: rgba(118, 118, 128, 0.24);
+  --seg-thumb: #636366;
+}
+
+/* ---------- Segmented control ---------- */
+.seg {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--seg-track);
+}
+.seg__item {
+  position: relative;
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  color: var(--seg-ink);
+  font: 600 0.8125rem/1 var(--f-body);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Area sentuh 44 px walau tampilannya 32 px. */
+.seg__item::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.seg__thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--seg-thumb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+.seg__label {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.15s var(--ease-ios);
+}
+.seg__item:active .seg__label {
+  transform: scale(0.97);
+}
+/* Pilihan berikon (pemilih mode): ikon saja, sedikit lebih lebar dari tingginya. */
+.seg__item[data-icon-only] {
+  padding-inline: 12px;
+}
+.seg__item[data-icon-only] .seg__label {
+  display: grid;
+  place-items: center;
+}
+.seg[data-tone="tint"] .seg__thumb {
+  background: var(--tint);
+  box-shadow: none;
+}
+.seg[data-tone="tint"] .seg__item:is([aria-checked="true"], [aria-selected="true"]) {
+  color: var(--on-tint);
+}
+.seg[data-scrollable] {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.seg[data-scrollable]::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Bar atas ---------- */
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  padding: max(8px, env(safe-area-inset-top)) var(--page-pad) 8px;
+  pointer-events: none;
+}
+/* HP: setelah digulir, seluruh bar menjadi kaca. Hanya opacity yang berubah. */
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--c-glass);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  border-bottom: 1px solid var(--c-glass-line);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.topbar[data-scrolled="true"]::before {
+  opacity: 1;
+}
+.topbar__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+.topbar__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--c-ink);
+  font: 700 1.0625rem/1.2 var(--f-display);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* HP: "pulau" gelap ala Dynamic Island, berisi pemilih mode dan bahasa. */
+.topbar__pill {
+  --seg-track: transparent;
+  --seg-thumb: #636366;
+  --seg-ink: #f5f5f7;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+}
+/* Mode ditentukan oleh [data-mode] TERDEKAT: halaman (html) atau salinan halaman lama di
+   dalam transisi (#mode-ghost). Tanpa pembatas ini, aturan Editor ikut mengenai salinan
+   bar atas Telko selama transisi, sehingga sebagian bar berganti warna lebih dulu. */
+:is(html[data-mode="editor"] .topbar__pill:not(#mode-ghost .topbar__pill), #mode-ghost[data-mode="editor"] .topbar__pill) {
+  background: #1c1c1e;
+  box-shadow: 0 0 0 1px var(--c-line), 0 8px 22px -10px rgba(0, 0, 0, 0.7);
+}
+.topbar__links {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .topbar {
+    padding-top: 14px;
+  }
+  .topbar::before {
+    display: none;
+  }
+  .topbar__row {
+    justify-content: center;
+  }
+  .topbar__title {
+    display: none;
+  }
+  /* Desktop: pil kaca terang/gelap mengikuti mode, dengan garis tepi mengilap. */
+  .topbar__pill {
+    --seg-track: rgba(118, 118, 128, 0.12);
+    --seg-thumb: #ffffff;
+    --seg-ink: var(--c-ink);
+    gap: 8px;
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: var(--c-glass);
+    -webkit-backdrop-filter: var(--glass);
+    backdrop-filter: var(--glass);
+    color: var(--c-ink);
+    box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--c-glass-line);
+  }
+  :is(html[data-mode="editor"] .topbar__pill:not(#mode-ghost .topbar__pill), #mode-ghost[data-mode="editor"] .topbar__pill) {
+    --seg-track: rgba(118, 118, 128, 0.24);
+    --seg-thumb: #636366;
+    border-color: rgba(255, 255, 255, 0.12);
+    background: var(--c-glass);
+    box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  }
+  .topbar__links {
+    display: block;
+  }
+  .topbar__links ul {
+    display: flex;
+    gap: 2px;
+  }
+  .nav-link {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    color: var(--c-ink);
+    font: 600 0.875rem/1 var(--f-body);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .nav-link > span:last-child {
+    position: relative;
+    z-index: 1;
+    transition: transform 0.15s var(--ease-ios);
+  }
+  .nav-link:active > span:last-child {
+    transform: scale(0.97);
+  }
+  .nav-link__capsule {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--seg-thumb);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  }
+}
+
+/* ---------- Tab bar (HP dan tablet) ---------- */
+.tabbar {
+  position: fixed;
+  z-index: 50;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 6px;
+  border: 1px solid var(--c-glass-line);
+  border-radius: 999px;
+  background: var(--c-glass);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.32);
+}
+.tabbar ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.tabbar a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 52px;
+  border-radius: 999px;
+  color: var(--c-muted);
+  font: 600 clamp(0.5625rem, 2.9vw, 0.65625rem)/1 var(--f-body);
+  -webkit-tap-highlight-color: transparent;
+}
+.tabbar a[aria-current="true"] {
+  color: var(--on-tint);
+}
+.tabbar a > svg,
+.tabbar a > span:last-child {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.15s var(--ease-ios);
+}
+.tabbar a:active > svg {
+  transform: scale(0.9);
+}
+.tabbar__pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tint);
+}
+@media (max-width: 359px) {
+  .tabbar {
+    right: 8px;
+    left: 8px;
+    padding: 4px;
+  }
+}
+@media (min-width: 1024px) {
+  .tabbar {
+    display: none;
+  }
+}
+
+/* ---------- Tombol ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--on-tint);
+  font: 600 1.0625rem/1 var(--f-body);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-ios);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn--plain {
+  background: var(--c-surface);
+  color: var(--c-ink);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+}
+
+/* ---------- Bagian (menumpuk; kerangkanya di sections.css) ---------- */
+/* Isi bagian berada di tengah layar; di HP disisakan ruang untuk tab bar. */
+.section > .stack__body {
+  display: grid;
+  align-content: center;
+  padding: calc(var(--bar-h) + 36px) var(--page-pad) calc(var(--tab-h) + 44px);
+}
+@media (min-width: 1024px) {
+  .section > .stack__body {
+    padding: calc(var(--bar-h) + 56px) var(--page-pad) 56px;
+  }
+}
+/* width + min-width: di dalam grid, margin auto membuat lebarnya mengikuti isi. */
+.section__inner {
+  width: 100%;
+  min-width: 0;
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+.section__head {
+  margin-bottom: clamp(18px, 2.6vw, 28px);
+}
+.section__title {
+  font: 700 clamp(1.75rem, 4.6vw, 2.5rem)/1.1 var(--f-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.section__lead {
+  max-width: 40em;
+  margin-top: 8px;
+  color: var(--c-muted);
+  font: 400 1.0625rem/1.45 var(--f-body);
+}
+/* Bagian hanya menerima fokus lewat skrip (tujuan tautan navigasi). */
+[data-section]:focus {
+  outline: none;
+}
+
+/* ---------- Kartu dan daftar inset ---------- */
+.card {
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+}
+.glist {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+}
+.glist__item {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.glist__item + .glist__item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 64px;
+  height: 1px;
+  background: var(--c-line);
+}
+.glist__row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 12px 16px;
+  color: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(a, button).glist__row {
+  cursor: pointer;
+}
+:is(a, button).glist__row:active {
+  background: var(--c-surface-2);
+}
+[data-mode="telko"] :is(a, button).glist__row:active {
+  background: #ebebf0;
+}
+.glist__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--c-surface-2);
+  color: var(--c-ink);
+}
+.glist__text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.glist__title {
+  font: 600 1.0625rem/1.25 var(--f-body);
+  letter-spacing: -0.01em;
+}
+.glist__subtitle {
+  color: var(--c-muted);
+  font: 400 0.9375rem/1.3 var(--f-body);
+  overflow-wrap: anywhere;
+}
+.glist__note {
+  margin-top: 2px;
+  font: 400 0.9375rem/1.35 var(--f-body);
+}
+.glist__trailing {
+  flex: none;
+  display: grid;
+  color: var(--c-muted);
+}
+.glist__action {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  border-left: 1px solid var(--c-line);
+  color: var(--c-accent-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.glist__action:active svg {
+  transform: scale(0.9);
+}
+
+/* ---------- Toast ala Dynamic Island ---------- */
+.toast {
+  position: fixed;
+  z-index: 90;
+  top: max(10px, env(safe-area-inset-top));
+  right: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.toast__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  font: 600 0.9375rem/1 var(--f-body);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.5);
+}
+.toast__pill svg {
+  color: var(--tint);
+}
+[data-mode="editor"] .toast__pill {
+  background: #2c2c2e;
+  box-shadow: 0 0 0 1px var(--c-line), 0 14px 34px -12px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- Kontak ---------- */
+.contact__grid {
+  display: grid;
+  gap: 22px;
+}
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+@media (min-width: 1024px) {
+  .contact__grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 28px 56px;
+  }
+}
+
+/* ---------- Gerak dikurangi ---------- */
+/* Isi tetap memudar masuk, tetapi tidak bergeser sama sekali. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* ---------- Sheet ---------- */
+:root {
+  --c-sheet: #f5f5f7;
+  --c-sheet-glass: rgba(245, 245, 247, 0.8);
+}
+[data-mode="editor"] {
+  --c-sheet: #1c1c1e;
+  --c-sheet-glass: rgba(28, 28, 30, 0.8);
+}
+/* Selama sheet terbuka (dan sesaat sesudahnya) halaman terkunci dan latarnya hitam,
+   supaya <main> yang mengecil tampak seperti kartu di atas layar gelap. */
+/* --scrollbar-gap = lebar scrollbar yang hilang saat gulir dikunci (0 di HP), diisi
+   DetailProvider; menggantikannya mencegah halaman dan bar atas bergeser ke samping. */
+html[data-sheet] {
+  overflow: hidden;
+  padding-right: var(--scrollbar-gap, 0px);
+  background: #000;
+}
+html[data-sheet] .topbar {
+  right: var(--scrollbar-gap, 0px);
+}
+#isi {
+  transition: transform 0.4s var(--ease-ios);
+}
+#isi[data-behind] {
+  transform: scale(0.96);
+}
+.sheet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  align-items: end;
+}
+.sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  touch-action: none;
+}
+.sheet {
+  position: relative;
+  width: 100%;
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--c-sheet);
+  color: var(--c-ink);
+  box-shadow: 0 -18px 50px -18px rgba(0, 0, 0, 0.45);
+}
+.sheet:focus {
+  outline: none;
+}
+/* Header menempel di atas isi yang digulir; satu-satunya bagian sheet yang berkaca. */
+.sheet__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 26px 16px 12px 20px;
+  background: var(--c-sheet-glass);
+  -webkit-backdrop-filter: var(--glass);
+  backdrop-filter: var(--glass);
+  touch-action: none;
+  cursor: grab;
+}
+.sheet__grabber {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 999px;
+  background: var(--c-muted);
+  opacity: 0.5;
+}
+.sheet__titles {
+  flex: 1;
+  min-width: 0;
+}
+.sheet__eyebrow {
+  margin-bottom: 4px;
+  color: var(--c-muted);
+  font: 600 0.8125rem/1.3 var(--f-body);
+}
+.sheet__title {
+  font: 700 1.375rem/1.2 var(--f-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.sheet__close {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -4px -4px 0 0;
+  color: var(--c-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Tombolnya 44 px untuk jari; lingkaran yang terlihat 32 px. */
+.sheet__close::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--seg-track);
+}
+.sheet__close svg {
+  position: relative;
+}
+.sheet__close:active svg {
+  transform: scale(0.9);
+}
+.sheet__body {
+  padding: 4px 20px calc(28px + env(safe-area-inset-bottom));
+}
+.sheet__lead {
+  font: 600 1.0625rem/1.35 var(--f-body);
+  letter-spacing: -0.01em;
+}
+.sheet__text {
+  margin-top: 10px;
+  font: 400 1.0625rem/1.5 var(--f-body);
+  text-wrap: pretty;
+}
+.sheet__label {
+  margin: 20px 0 8px;
+  color: var(--c-muted);
+  font: 600 0.8125rem/1.3 var(--f-body);
+}
+.sheet__points {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--r-md);
+}
+.sheet__points li {
+  padding: 12px 14px;
+  background: var(--c-surface);
+  font: 400 1rem/1.45 var(--f-body);
+}
+[data-mode="editor"] .sheet__points li {
+  background: var(--c-surface-2);
+}
+.sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.sheet__actions:empty {
+  display: none;
+}
+.empty {
+  color: var(--c-muted);
+  font: 400 1.0625rem/1.45 var(--f-body);
+}
+@media (min-width: 1024px) {
+  .sheet-root {
+    align-items: center;
+    justify-items: center;
+    padding: 24px;
+  }
+  .sheet {
+    width: min(560px, 100%);
+    max-height: min(80vh, 720px);
+    border-radius: var(--r-xl);
+    box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.55);
+  }
+  .sheet__head {
+    padding-top: 22px;
+    cursor: default;
+  }
+  .sheet__grabber {
+    display: none;
+  }
+}
+
+/* ---------- Carousel geser ---------- */
+/* HP dan tablet: trek melebar sampai tepi layar, kartu berikutnya mengintip.
+   Desktop: grid; semua kartu terlihat tanpa gulir. */
+.carousel {
+  --carousel-item: min(78%, 300px);
+  --carousel-min: 220px;
+  position: relative;
+  margin-inline: calc(var(--page-pad) * -1);
+}
+.carousel__track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px var(--page-pad) 10px;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--page-pad);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.carousel__track::-webkit-scrollbar {
+  display: none;
+}
+.carousel__track > li {
+  flex: 0 0 var(--carousel-item);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (min-width: 1024px) {
+  .carousel {
+    margin-inline: 0;
+  }
+  .carousel__track {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--carousel-min), 1fr));
+    overflow: visible;
+    padding: 0;
+    scroll-snap-type: none;
+  }
+}
+.sheet__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 14px;
+  border-radius: var(--r-md);
+  object-fit: cover;
+  background: var(--c-surface-2);
+}
+
+/* ---------- Fokus keyboard tidak tersembunyi di balik bar ---------- */
+/* Browser menyisakan ruang ini saat menggulir elemen yang difokus ke dalam layar. */
+html {
+  scroll-padding-top: calc(var(--bar-h) + 24px);
+}
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-bottom: calc(var(--tab-h) + 32px);
+  }
+}
+
+/* ---------- Morph: wadah yang berubah bentuk + isi yang masuk berurutan ---------- */
+.morph {
+  overflow: clip;
+  overflow-clip-margin: 12px;
+}
+.morph__inner {
+  display: flow-root;
+}
+@keyframes morph-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    filter: blur(8px);
+  }
+}
+.morph-in {
+  animation: morph-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* Anak-anaknya masuk satu per satu; urutannya dari --i. */
+.stagger > * {
+  animation: morph-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+/* Lapisan yang ikut kursor digambar di lapisannya sendiri: geserannya halus, tidak
+   patah-patah per piksel (terutama jendela demo yang berisi video). */
+[data-parallax] {
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .morph-in,
+  .stagger > * {
+    animation: none;
+  }
+}
+
+/* ---------- Gerak kecil saat disentuh kursor (hanya perangkat ber-kursor) ---------- */
+@media (hover: hover) {
+  .card,
+  .glist,
+  .project {
+    transition: translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  :is(.bento-grid > .card, .studio__card, .project, .tool):hover {
+    translate: 0 -4px;
+    box-shadow: 0 22px 44px -30px rgb(0 0 0 / 0.35);
+  }
+  .project__icon,
+  .cert__icon,
+  .skills__icon {
+    transition: rotate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1), scale 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .project:hover .project__icon,
+  .cert:hover .cert__icon,
+  .skills__panel:hover .skills__icon {
+    rotate: -8deg;
+    scale: 1.1;
+  }
+  .glist__row .glist__trailing {
+    transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .glist__row:hover .glist__trailing {
+    translate: 3px 0;
+  }
+  .chip {
+    transition: translate 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), background-color 0.3s;
+  }
+  .chip:hover {
+    translate: 0 -2px;
+  }
+  .btn {
+    transition: scale 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), translate 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .btn:hover {
+    translate: 0 -1px;
+    scale: 1.03;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .glist, .project, .chip, .btn { transition: none; }
+}
+
+/* Angka yang menghitung naik: lebar nilai akhirnya sudah dipesan sejak awal. */
+.countup {
+  display: inline-grid;
+  justify-items: start;
+}
+.countup::after {
+  content: attr(data-value);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}

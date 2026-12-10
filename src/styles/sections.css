@@ -1,0 +1,110 @@
+/* =====================================================================
+   Kerangka bagian (kedua mode).
+   Setiap bagian menempel di layar lalu ditutupi bagian berikutnya
+   (components/shared/StackSection.js).
+   ===================================================================== */
+.stack {
+  --sec-bg: var(--c-bg);
+  --sec-ink: var(--c-ink);
+  --sec-muted: var(--c-muted);
+  --sec-line: var(--c-line);
+  --sec-accent: var(--c-accent-text);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--sec-bg);
+  color: var(--sec-ink);
+  box-shadow: 0 -30px 70px -34px rgb(11 18 38 / 0.34);
+}
+.stack[data-tone="surface"] {
+  --sec-bg: var(--c-surface);
+}
+.stack[data-tone="band"] {
+  --sec-bg: var(--c-band);
+  --sec-ink: var(--c-band-ink);
+  --sec-muted: color-mix(in srgb, var(--c-band-ink) 68%, transparent);
+  --sec-line: color-mix(in srgb, var(--c-band-ink) 16%, transparent);
+  --sec-accent: var(--accent);
+}
+.stack[data-tone="accent"] {
+  --sec-bg: var(--accent);
+  --sec-ink: var(--c-on-accent);
+  --sec-muted: color-mix(in srgb, var(--c-on-accent) 78%, transparent);
+  --sec-line: color-mix(in srgb, var(--c-on-accent) 22%, transparent);
+  --sec-accent: var(--c-on-accent);
+}
+/* Bagian hanya menerima fokus lewat skrip (tujuan link navigasi). */
+[data-section]:focus {
+  outline: none;
+}
+/* Animasi yang berulang dijeda selama bagiannya tertutup penuh. */
+[data-section][data-covered="true"] * {
+  animation-play-state: paused !important;
+}
+.stack__body {
+  min-height: 100svh;
+  transform-origin: 50% calc(100% - 50svh);
+}
+.stack__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #0b1226;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sec__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + clamp(20px, 4vh, 56px)) var(--page-pad) clamp(48px, 8vh, 96px);
+}
+
+/* Kepala bagian */
+.sec-head__no {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 700 0.6875rem/1 var(--f-display);
+  letter-spacing: 0.22em;
+  color: var(--sec-accent);
+}
+.sec-head__no i {
+  width: 34px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.sec-head__title {
+  margin-top: 18px;
+  font: 800 clamp(2rem, 4.2vw, 3.5rem) / 1.06 var(--f-display);
+  letter-spacing: -0.02em;
+}
+html[data-mode="editor"] .sec-head__title {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Kata yang naik dari balik garis dasarnya. */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  vertical-align: top;
+}
+.word > span {
+  display: inline-block;
+}
+
+.empty {
+  margin-top: 28px;
+  color: var(--sec-muted);
+}
