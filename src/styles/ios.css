@@ -68,6 +68,24 @@
   display: grid;
   place-items: center;
 }
+/* Pilihan yang mengundang klik (ikon mode Editor): selama belum dipilih, ikonnya bergoyang
+   singkat lalu diam, berulang tiap 2 detik. */
+@keyframes mode-nudge {
+  0%, 62%, 100% { transform: rotate(0deg) scale(1); }
+  70% { transform: rotate(-16deg) scale(1.18); }
+  78% { transform: rotate(12deg) scale(1.18); }
+  86% { transform: rotate(-7deg) scale(1.08); }
+  93% { transform: rotate(3deg) scale(1); }
+}
+.seg__item[data-attention]:not([aria-checked="true"], [aria-selected="true"]) .seg__icon {
+  transform-origin: 50% 60%;
+  animation: mode-nudge 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg__item[data-attention] .seg__icon {
+    animation: none !important;
+  }
+}
 .seg[data-tone="tint"] .seg__thumb {
   background: var(--tint);
   box-shadow: none;

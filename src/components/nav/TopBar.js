@@ -32,7 +32,7 @@ export default function TopBar({ sections, current, scrolled, onGo }) {
             id="mode-toggle"
             tone="tint"
             label={t(ui.modeSwitchLabel)}
-            options={[{ value: 'telko', label: t(ui.modeTelko), icon: 'tower', iconOnly: true }, { value: 'editor', label: t(ui.modeEditor), icon: 'clapper', iconOnly: true }]}
+            options={[{ value: 'telko', label: t(ui.modeTelko), icon: 'tower', iconOnly: true }, { value: 'editor', label: t(ui.modeEditor), icon: 'clapper', iconOnly: true, attention: true }]}
             value={mode}
             onChange={requestMode}
           />

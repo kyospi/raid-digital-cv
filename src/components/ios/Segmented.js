@@ -13,7 +13,8 @@ const STEP = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 // Keyboard: panah memindah pilihan (dan fokus), Home/End ke ujung.
 // Pilihan boleh punya `icon`. Dengan `iconOnly` hanya ikonnya yang tampil; labelnya
 // tetap untuk pembaca layar dan muncul sebagai tooltip. `meta` = angka kecil hiasan
-// (lewat CSS, jadi tidak ikut dibaca sebagai nama pilihan).
+// (lewat CSS, jadi tidak ikut dibaca sebagai nama pilihan). `attention`: selama belum
+// dipilih, ikonnya bergoyang singkat tiap 2 detik untuk mengundang klik.
 export default function Segmented({ id, kind = 'radio', label, options, value, onChange, tone, scrollable = false, className = '' }) {
   const thumb = useId();
   const items = useRef({});
@@ -57,6 +58,7 @@ export default function Segmented({ id, kind = 'radio', label, options, value, o
             data-value={option.value}
             data-icon-only={option.iconOnly ? '' : undefined}
             data-meta={option.meta}
+            data-attention={option.attention ? '' : undefined}
             title={option.iconOnly ? option.label : undefined}
             tabIndex={selected ? 0 : -1}
             onClick={() => pick(option)}

@@ -174,3 +174,31 @@ test('selama transisi, salinan bar atas mode lama tetap berwarna mode lama', asy
   expect(await read(false)).not.toEqual(before);
   await settled(page);
 });
+
+test('ikon mode Editor bergoyang tiap 2 detik selama belum dipilih, untuk mengundang klik', async ({ page }) => {
+  await openPage(page);
+  const motion = (value) => page.locator(`#mode-toggle [data-value="${value}"] .seg__icon`).evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { name: style.animationName, duration: style.animationDuration, count: style.animationIterationCount };
+  });
+  expect(await motion('editor')).toEqual({ name: 'mode-nudge', duration: '2s', count: 'infinite' });
+  expect((await motion('telko')).name).toBe('none'); // mode yang sedang aktif diam
+  // Benar-benar bergerak: dalam satu putaran ikonnya sempat miring.
+  const tilts = [];
+  for (let i = 0; i < 14; i += 1) {
+    tilts.push(await page.locator('#mode-toggle [data-value="editor"] .seg__icon').evaluate((el) => { const m = new DOMMatrixReadOnly(getComputedStyle(el).transform); return Math.abs(Math.atan2(m.b, m.a)); }));
+    await page.waitForTimeout(150);
+  }
+  expect(Math.max(...tilts)).toBeGreaterThan(0.05);
+  expect(Math.min(...tilts)).toBeLessThan(0.01); // sebagian besar waktu diam
+  // Setelah mode Editor dipilih, ikonnya berhenti.
+  await switchMode(page, 'editor');
+  await settled(page);
+  expect((await motion('editor')).name).toBe('none');
+});
+
+test('animasi dikurangi: ikon mode Editor tidak bergoyang', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openPage(page);
+  expect(await page.locator('#mode-toggle [data-value="editor"] .seg__icon').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+});
