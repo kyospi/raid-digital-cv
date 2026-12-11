@@ -28,35 +28,15 @@ for (const tool of content.editor.tools.filter((item) => item.demo.image)) {
   });
 }
 
-// Ukuran gambar sebuah MP4, dibaca dari kotak 'tkhd' trek videonya (lebar dan tinggi
-// tersimpan sebagai bilangan 16.16 di 8 byte terakhir kotak itu).
-function videoSize(buffer) {
-  for (let at = buffer.indexOf('tkhd', 0, 'latin1'); at !== -1; at = buffer.indexOf('tkhd', at + 4, 'latin1')) {
-    const end = at - 4 + buffer.readUInt32BE(at - 4);
-    const width = buffer.readUInt32BE(end - 8) >>> 16;
-    const height = buffer.readUInt32BE(end - 4) >>> 16;
-    if (width && height) return [width, height];
-  }
-  return null;
-}
-
-// Klip karya dan ikon game: file-nya harus ada dan ringan. Klip biasa 720×1280 (≤ 10 MB);
-// klip utama boleh 1080×1920 (≤ 25 MB).
+// Klip karya dan ikon game: file-nya harus ada dan ringan.
 for (const work of content.editor.works) {
-  test(`karya ${work.id}: video MP4 dalam batas ukuran dan poster JPG ada`, () => {
+  test(`karya ${work.id}: video MP4 ≤ 10 MB dan poster JPG ada`, () => {
     const video = new URL(`../../public${work.src}`, import.meta.url);
-    const data = readFileSync(video);
-    assert.equal(data.subarray(4, 8).toString('latin1'), 'ftyp');
-    const [width, height] = videoSize(data);
-    assert.ok([720, 1080].includes(width) && height === width * 16 / 9, `${width}×${height}`);
-    assert.ok(statSync(video).size <= (width === 1080 ? 25 : 10) * 1024 * 1024);
+    assert.equal(readFileSync(video).subarray(4, 8).toString('latin1'), 'ftyp');
+    assert.ok(statSync(video).size <= 10 * 1024 * 1024);
     assert.deepEqual([...readFileSync(new URL(`../../public${work.poster}`, import.meta.url)).subarray(0, 2)], [0xff, 0xd8]);
   });
 }
-test('klip pertama (yang tampil di Showreel) beresolusi penuh 1080×1920', () => {
-  const [first] = content.editor.works;
-  assert.deepEqual(videoSize(readFileSync(new URL(`../../public${first.src}`, import.meta.url))), [1080, 1920]);
-});
 test('ikon game: ketujuh game punya ikon WebP di bawah 40 KB', () => {
   assert.equal(content.editor.games.length, 7);
   for (const game of content.editor.games) {

@@ -555,13 +555,12 @@ export const content = {
   },
 
   editor: {
-    // Showreel di bingkai HP. null = memakai klip karya pertama (sekarang: Darkside).
+    // Showreel di bingkai HP. null = memakai klip karya pertama (sekarang: Blue sky).
     showreel: null,
     // Karya asli (dikompres dengan scripts/compress-video.sh). platform: 'tiktok' | 'reels' | 'shorts'.
     // TODO: judulnya sementara (dari isi gambarnya); ganti sesukamu, dan tambahkan
     // `link` ke unggahan aslinya atau `desc` bila mau.
     works: [
-      { id: 'work-8', title: { id: 'Darkside', en: 'Darkside' }, platform: 'tiktok', src: '/assets/video/work-8.mp4', poster: '/assets/poster/work-8.jpg' },
       { id: 'work-7', title: { id: 'Langit biru', en: 'Blue sky' }, platform: 'tiktok', src: '/assets/video/work-7.mp4', poster: '/assets/poster/work-7.jpg' },
       { id: 'work-1', title: { id: 'Mawar di bawah air', en: 'Underwater roses' }, platform: 'tiktok', src: '/assets/video/work-1.mp4', poster: '/assets/poster/work-1.jpg' },
       { id: 'work-2', title: { id: 'Close-up sakura', en: 'Sakura close-up' }, platform: 'tiktok', src: '/assets/video/work-2.mp4', poster: '/assets/poster/work-2.jpg' },
