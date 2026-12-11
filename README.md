@@ -61,7 +61,7 @@ npm run cv
 To add a work clip:
 
 ```bash
-bash scripts/compress-video.sh path/to/clip.mp4 work-8
+bash scripts/compress-video.sh path/to/clip.mp4 work-9
 ```
 
 ## Tests
